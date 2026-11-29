@@ -1,8 +1,9 @@
-#ifndef _POSTFIX_FORM_
-#define _POSTFIX_FORM_
+#ifndef POSTFIX_FORM_H
+#define POSTFIX_FORM_H
 #include <iostream>
 #include <vector>
 #include <string.h>
+#include <sstream>
 
 #include "stack.h"
 #include "token.h"
@@ -25,8 +26,8 @@ public:
 
 	string getPostfix() const { return this->postfixExpression; }
 
-	void setOperands(vector<pair<char, double>>& operands);
-	double calculate(const vector<pair<char, double>>& operands);
+	void setOperands(vector<pair<string, double>>& operands);
+	double calculate(const vector<pair<string, double>>& operands);
 
 };
 

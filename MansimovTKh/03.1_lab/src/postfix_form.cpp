@@ -106,8 +106,15 @@ void PostfixForm::toPostfix(){
 	Stack<Token*> stack2(size);
 
 	for (const auto& token : this->tokens) {
-		if (token->getTokenType() == TokenType::Operand) stack1.push(token.get());
-		else if (token->getValue() == "(") stack2.push(token.get());
+		if (token->getTokenType() == TokenType::Operand ||
+			token->getTokenType() == TokenType::Constant)
+		{
+			stack1.push(token.get());
+		}
+		else if (token->getValue() == "(")
+		{
+			stack2.push(token.get());
+		}
 		else if (token->getValue() == ")") {
 			while (1) {
 				if (stack2.isEmpty()) throw invalid_argument("Incorrect expression");
@@ -120,7 +127,9 @@ void PostfixForm::toPostfix(){
 		}
 		else if (token->getValue() == "*" || token->getValue() == "/" ||
 			token->getValue() == "+" || token->getValue() == "-") {
+
 			Operation* current_operation = static_cast<Operation*>(token.get());
+
 			while (!stack2.isEmpty() && 
 				stack2.Top()->getValue()!="(") {
 
@@ -136,5 +145,146 @@ void PostfixForm::toPostfix(){
 			}
 			stack2.push(token.get());
 		}
+		else {
+			throw invalid_argument("Invalid character");
+		}
 	}
+	while(!stack2.isEmpty()) {
+		if (stack2.Top()->getValue() == "(") throw invalid_argument("Invalid expression");
+
+		stack1.push(stack2.Top());
+		stack2.pop();
+	}
+
+	Token** tokens = new Token* [stack1.size()];
+
+	size_t i = 0;
+	while (!stack1.isEmpty()) {
+		tokens[i] = stack1.Top();
+		stack1.pop();
+		++i;
+	}
+
+	string postfix_exp;
+	for (size_t j = i; j > 0; j--) 
+	{
+		Token* token = tokens[j - 1];
+
+		if (token->getTokenType() == TokenType::Operation &&
+			static_cast<Operation*>(token)->isUnary()) {
+			postfix_exp += "u-";
+		}
+		else {
+			postfix_exp += token->getValue();
+		}
+		if (j > 1)
+			postfix_exp += " ";
+	}
+	delete[] tokens;
+
+	this->postfixExpression = postfix_exp;
+}
+
+PostfixForm::PostfixForm(const string& exp) : expression(exp){
+	tokenizer();
+	toPostfix();
+}
+
+void PostfixForm::setOperands(vector<pair<string, double>>& operands) {
+	for (const auto& token : this->tokens) {
+		if (token.get()->getTokenType() == TokenType::Operand) {
+			double double_value;
+			string input;
+			bool dublicate = false;
+
+			for (const pair<string, double>& operand : operands) {
+				if (operand.first == token.get()->getValue()) {
+					dublicate = true;
+					break;
+				}
+			}
+
+			if (dublicate) continue;
+
+			while (true) 
+			{
+				cout << "Set a value for operand " << token.get()->getValue() << ": ";
+
+				if (!getline(cin, input))
+					throw runtime_error("Input error");
+
+				istringstream iss(input);
+				char extra;
+
+				if ((iss >> double_value) && !(iss >> extra)) break;
+
+				cout << "Invalid input\n";
+			}
+			operands.push_back({ token.get()->getValue(), double_value });
+		}
+	}
+}
+
+double PostfixForm::calculate(const vector<pair<string, double>>& operands) {
+	size_t size = this->postfixExpression.size();
+	if (size == 0) throw invalid_argument("the expression is empty");
+
+	Stack<double> stack(size);
+
+	istringstream iss(this->postfixExpression);
+	string token;
+
+	while(iss >> token) {
+		if (token == "u-") {
+			if (stack.isEmpty())
+				throw invalid_argument("Invalid postfix expression");
+
+			double value = stack.Top();
+			stack.pop();
+
+			stack.push(-value);
+		}
+		else if (token == "+" || token == "-" ||
+			token == "*" || token == "/")
+		{
+			if (stack.length() < 2) throw invalid_argument("Incorrect postfix expression");
+
+			double op1 = stack.Top(); stack.pop();
+			double op2 = stack.Top(); stack.pop();
+
+			if (token=="+") { stack.push(op2 + op1); }
+			else if (token == "-") 
+			{
+				stack.push(op2 - op1); 
+			}
+			else if (token == "*") { stack.push(op2 * op1); }
+			else if (token == "/") 
+			{
+				if (op1 == 0.0) throw invalid_argument("Division by zero");
+				stack.push(op2 / op1);
+			}
+		}
+		else {
+			bool found = false;
+			if (token[0] >= '0' && token[0] <= '9')
+			{
+				double constant = stod(token);
+				stack.push(constant);
+			}
+			else {
+				for (const pair<string, double>& operand : operands)
+				{
+					if (token == operand.first) {
+						stack.push(operand.second);
+						found = true;
+						break;
+					}
+				}
+				if (!found) throw invalid_argument("Operand value not found");
+			}
+		}
+	}
+	if (stack.length() != 1) throw invalid_argument("Incorrect postfix expression");
+
+	return stack.Top();
 }
