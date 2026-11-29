@@ -120,9 +120,16 @@ void PostfixForm::toPostfix(){
 		}
 		else if (token->getValue() == "*" || token->getValue() == "/" ||
 			token->getValue() == "+" || token->getValue() == "-") {
-			while (!stack2.isEmpty()
-				&& static_cast<Operation*>(token.get())->getPriority() <= static_cast<Operation*>(stack2.Top())->getPriority()
-				&& stack2.Top()->getValue() != "(") {
+			Operation* current_operation = static_cast<Operation*>(token.get());
+			while (!stack2.isEmpty() && 
+				stack2.Top()->getValue()!="(") {
+
+				Operation* top = static_cast<Operation*>(stack2.Top());
+
+				if (current_operation->isUnary() || current_operation->getPriority() > top->getPriority()) {
+					break;
+				}
+
 
 				stack1.push(stack2.Top());
 				stack2.pop();
