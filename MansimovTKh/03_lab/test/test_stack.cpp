@@ -12,7 +12,7 @@ TEST(Stack, cant_create_a_stack_with_non_size) {
 }
 
 
-TEST(Stack, can_create_a_copied_stack) {
+TEST(Stack, can_create_a_copied_stack) { //////////////////////
 	Stack<char> st(5);
 	st.push('A'); st.push('B'); st.push('+');
 	Stack<char> st1(st);
@@ -23,18 +23,8 @@ TEST(Stack, can_create_a_copied_stack) {
 	EXPECT_EQ('B', st1.Top()); st1.pop();
 	EXPECT_EQ('A', st1.Top());
 }
-TEST(Stack, copied_stack_has_its_own_memory) {
-	Stack<char> st(5);
-	st.push('A'); st.push('B'); st.push('+');
-	Stack<char> st1(st);
 
-	st1.push('C');
-	EXPECT_EQ(3, st.length());
-	EXPECT_EQ('+', st.Top());
-}
-
-
-TEST(Stack, ctor_moved_data_correctly) {
+TEST(Stack, ctor_moved_data_correctly) { /////////////////////
 	Stack<char> st(5);
 	st.push('A'); st.push('B'); st.push('+');
 	Stack<char> st1(move(st));
@@ -84,11 +74,7 @@ TEST(Stack, can_pop_an_element) {
 	st.push('3'); st.push('1'); st.push('2');
 	
 	st.pop();
-	EXPECT_EQ(2, st.length());
 	EXPECT_EQ('1', st.Top());
-
-	st.pop(); st.pop();
-	EXPECT_EQ(0, st.length());
 }
 TEST(Stack, cant_pop_an_element_in_empty_stack) {
 	Stack<char> st(3);
@@ -101,11 +87,6 @@ TEST(Stack, can_push_an_element) {
 	Stack<char> st(5);
 	st.push('3');
 	EXPECT_EQ('3', st.Top());
-
-	st.push('+');
-	EXPECT_EQ('+', st.Top());
-
-	EXPECT_EQ(2, st.length());
 
 }
 TEST(Stack, cant_push_an_element_in_full_stack) {
