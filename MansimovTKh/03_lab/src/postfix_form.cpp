@@ -59,7 +59,7 @@ PostfixForm::PostfixForm(const string& exp) : expression(exp) {
 	this->postfixExpression = reversed_postfix_exp;
 }
 
-void PostfixForm::setOperands(vector<pair<char, double>>& operands) {
+void PostfixForm::setOperands(vector<pair<char, double>>& operands) const {
 	for (char c : this->postfixExpression) {
 		if (c >= 'A' && c <= 'Z') {
 			double double_value;
@@ -92,8 +92,9 @@ void PostfixForm::setOperands(vector<pair<char, double>>& operands) {
 	}
 }
 
-double PostfixForm::calculate(const vector<pair<char, double>>& operands) {
+double PostfixForm::calculate(const vector<pair<char, double>>& operands) const {
 	size_t size = (this->postfixExpression).size();
+
 	if (size == 0) throw invalid_argument("the expression is empty");
 
 	Stack<double> stack(size);
@@ -101,6 +102,7 @@ double PostfixForm::calculate(const vector<pair<char, double>>& operands) {
 	for (char c : this->postfixExpression) {
 		if (c >= 'A' && c <= 'Z') {
 			bool found = false;
+
 			for (const pair<char, double>& operand : operands) {
 				if (c == operand.first) {
 					stack.push(operand.second);
@@ -111,9 +113,12 @@ double PostfixForm::calculate(const vector<pair<char, double>>& operands) {
 			if (!found) throw invalid_argument("Operand value not found");
 		}
 		else if (c == '+' || c == '-' || c == '*' || c == '/'){
-			if (stack.length() < 2) throw invalid_argument("Incorrect postfix expression");
-
+			if (stack.isEmpty())
+				throw invalid_argument("Incorrect postfix expression");
 			double op1 = stack.Top(); stack.pop();
+
+			if (stack.isEmpty())
+				throw invalid_argument("Incorrect postfix expression");
 			double op2 = stack.Top(); stack.pop();
 
 			switch (c) {
@@ -133,7 +138,14 @@ double PostfixForm::calculate(const vector<pair<char, double>>& operands) {
 			}
 		}
 	}
-	if (stack.length() != 1) throw invalid_argument("Incorrect postfix expression");
+	if (stack.isEmpty())
+		throw invalid_argument("Incorrect postfix expression");
+
+	double result = stack.Top();
+	stack.pop();
+
+	if (!stack.isEmpty())
+		throw invalid_argument("Incorrect postfix expression");
 
 	return stack.Top();
 }

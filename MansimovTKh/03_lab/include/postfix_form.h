@@ -20,8 +20,8 @@ private:
 
 	 string getPostfix() const { return this->postfixExpression; }
 
-	 void setOperands(vector<pair<char, double>>& operands);
-	 double calculate(const vector<pair<char, double>>& operands);
+	 void setOperands(vector<pair<char, double>>& operands) const;
+	 double calculate(const vector<pair<char, double>>& operands) const;
 
 };
 

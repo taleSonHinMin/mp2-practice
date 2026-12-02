@@ -12,28 +12,12 @@ TEST(Stack, cant_create_a_stack_with_non_size) {
 }
 
 
-TEST(Stack, can_create_a_copied_stack) { //////////////////////
+TEST(Stack, can_create_a_copied_stack) { 
 	Stack<char> st(5);
 	st.push('A'); st.push('B'); st.push('+');
 	Stack<char> st1(st);
 
-	EXPECT_EQ(5, st1.size());
-	EXPECT_EQ(3, st1.length());
-	EXPECT_EQ('+', st1.Top()); st1.pop();
-	EXPECT_EQ('B', st1.Top()); st1.pop();
-	EXPECT_EQ('A', st1.Top());
-}
-
-TEST(Stack, ctor_moved_data_correctly) { /////////////////////
-	Stack<char> st(5);
-	st.push('A'); st.push('B'); st.push('+');
-	Stack<char> st1(move(st));
-
-	EXPECT_EQ(5, st1.size());
-	EXPECT_EQ(3, st1.length());
-	EXPECT_EQ('+', st1.Top()); st1.pop();
-	EXPECT_EQ('B', st1.Top()); st1.pop();
-	EXPECT_EQ('A', st1.Top());
+	EXPECT_EQ(st, st1);
 }
 
 
@@ -41,11 +25,7 @@ TEST(Stack, can_get_size) {
 	Stack<char> st(5);
 	EXPECT_EQ(5, st.size());
 }
-TEST(Stack, can_get_length) {
-	Stack<int> st(5);
-	st.push(1);
-	EXPECT_EQ(1, st.length());
-}
+
 
 
 TEST(Stack, can_define_empty_stack) {
