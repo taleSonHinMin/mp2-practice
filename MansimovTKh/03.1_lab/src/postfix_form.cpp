@@ -247,10 +247,17 @@ double PostfixForm::calculate(const vector<pair<string, double>>& operands) {
 		else if (token == "+" || token == "-" ||
 			token == "*" || token == "/")
 		{
-			if (stack.length() < 2) throw invalid_argument("Incorrect postfix expression");
+			if (stack.isEmpty())
+				throw invalid_argument("Incorrect postfix expression");
 
-			double op1 = stack.Top(); stack.pop();
-			double op2 = stack.Top(); stack.pop();
+			double op1 = stack.Top();
+			stack.pop();
+
+			if (stack.isEmpty())
+				throw invalid_argument("Incorrect postfix expression");
+
+			double op2 = stack.Top();
+			stack.pop();
 
 			if (token=="+") { stack.push(op2 + op1); }
 			else if (token == "-") 
@@ -284,7 +291,15 @@ double PostfixForm::calculate(const vector<pair<string, double>>& operands) {
 			}
 		}
 	}
-	if (stack.length() != 1) throw invalid_argument("Incorrect postfix expression");
+	if (stack.isEmpty())
+		throw invalid_argument("Incorrect postfix expression");
 
-	return stack.Top();
+	double result = stack.Top();
+	stack.pop();
+
+	if (!stack.isEmpty())
+		throw invalid_argument("Incorrect postfix expression");
+
+	return result;
+	
 }

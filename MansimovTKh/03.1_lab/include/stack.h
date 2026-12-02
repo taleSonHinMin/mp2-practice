@@ -36,9 +36,8 @@ public:
 	}
 
 	size_t size() { return this->maxSize; }
-	int length() { return this->topIdx + 1; }
 
-	const Stack<T>& operator = (const Stack<T>& stack)
+	const Stack& operator = (const Stack<T>& stack)
 	{
 		if (this == &stack) return *this;
 
@@ -51,8 +50,6 @@ public:
 			this->pMem[i] = stack.pMem[i];
 		}
 		this->topIdx = stack.topIdx;
-
-		return *this;
 	}
 
 	bool isEmpty() const { return (this->topIdx == -1); }
@@ -71,6 +68,19 @@ public:
 		this->pMem[++this->topIdx] = elem;
 	}
 
+	bool operator == (const Stack<T>& stack) const
+	{
+		if (this->maxSize != stack.maxSize || this->topIdx != stack.topIdx) return false;
+
+		for (int i = 0; i <= this->topIdx; i++) {
+			if (!(this->pMem[i] == stack.pMem[i])) return false;
+		}
+
+		return true;
+	}
+	bool operator != (const Stack<T>& stack) const {
+		return !(*this == stack);
+	}
 
 };
 
