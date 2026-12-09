@@ -19,6 +19,10 @@ TEST(Postfix_Form, converts_unary_minus) {
 	PostfixForm pf("-X1");
 	EXPECT_EQ("X1 u-", pf.getPostfix());
 }
+TEST(Postfix_Form, converts_unary_minus_constant_as_negative_constant) {
+	PostfixForm pf("-2");
+	EXPECT_EQ("-2", pf.getPostfix());
+}
 
 
 TEST(Postfix_Form, can_create_simple_postfix_expresion) {

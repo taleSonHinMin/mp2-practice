@@ -12,12 +12,13 @@ int main()
         PostfixForm pf(expression);
 
         cout << "Postfix expression: " << pf.getPostfix() << endl;
-
+        pf.printTokens();
         vector<pair<string, double>> operands;
         pf.setOperands(operands);
 
         double result = pf.calculate(operands);
         cout << "Result: " << result << endl;
+
     }
     catch (const exception& e) {
         cerr << "Error: " << e.what() << endl;
@@ -25,3 +26,6 @@ int main()
     }
     return 0;
 }
+
+
+

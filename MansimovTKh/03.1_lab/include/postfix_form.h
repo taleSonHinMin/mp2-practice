@@ -29,6 +29,7 @@ public:
 	void setOperands(vector<pair<string, double>>& operands);
 	double calculate(const vector<pair<string, double>>& operands);
 
+	void printTokens() const;
 };
 
 
