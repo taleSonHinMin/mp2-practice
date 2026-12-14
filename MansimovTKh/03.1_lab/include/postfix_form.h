@@ -21,13 +21,15 @@ private:
 
 	void tokenizer();
 	void toPostfix();
+
+
 public:
 	PostfixForm(const string& exp);
 
 	string getPostfix() const { return this->postfixExpression; }
 
 	void setOperands(vector<pair<string, double>>& operands);
-	double calculate(const vector<pair<string, double>>& operands);
+	double calculate(const vector<pair<string, double>>& operands) const;
 
 	void printTokens() const;
 };

@@ -291,7 +291,7 @@ void PostfixForm::setOperands(vector<pair<string, double>>& operands) {
 	}
 }
 
-double PostfixForm::calculate(const vector<pair<string, double>>& operands) {
+double PostfixForm::calculate(const vector<pair<string, double>>& operands) const {
 	size_t size = this->postfixExpression.size();
 	if (size == 0) throw invalid_argument("the expression is empty");
 

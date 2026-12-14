@@ -70,7 +70,30 @@ TEST(Postfix_Form, throws_when_empty_postfix_expression_from_stroke_full_of_spac
 
 	ASSERT_ANY_THROW(PostfixForm pf(exp));
 }
+TEST(Postfix_Form, test1)
+{
+	PostfixForm expr = "AAa1+BBB2";
 
+	EXPECT_EQ(expr.getPostfix(), "AAa1 BBB2 +");
+}
+TEST(Postfix_Form, test2)
+{
+	PostfixForm expr = "-AAa1+BBB2";
+
+	EXPECT_EQ(expr.getPostfix(), "AAa1 u- BBB2 +");
+}
+TEST(Postfix_Form, test3)
+{
+	PostfixForm expr = "(-AAa1+1)+BBB2";
+
+	EXPECT_EQ(expr.getPostfix(), "AAa1 u- 1.0 + BBB2 +"); // 1.0 ?
+}
+TEST(Postfix_Form, test4)
+{
+	PostfixForm expr = "AAa1+(-BBB2-1)*c";
+
+	EXPECT_EQ(expr.getPostfix(), "AAa1 BBB2 u- 1.0 - c * +"); // 1.0 ?
+}
 
 
 
