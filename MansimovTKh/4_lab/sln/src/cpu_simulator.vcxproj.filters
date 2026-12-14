@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\src\CPU.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\src\JobStream.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\src\queue.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\src\stack.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\include\CPU.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\include\JobStream.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\include\queue.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\include\stack.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\mp2-practice\mp2-practice\MansimovTKh\4_lab\src\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{6839C6BE-A892-353F-810A-C485BBC49889}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{E672E0E6-8925-31BC-85A7-7B831473BCE2}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
