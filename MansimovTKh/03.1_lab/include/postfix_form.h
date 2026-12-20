@@ -22,7 +22,17 @@ private:
 	void tokenizer();
 	void toPostfix();
 
+	bool tokenizeOperand(size_t& i, bool& expectOperand);
+	bool tokenizeConstant(size_t& i, bool& expectOperand);
+	bool tokenizeOpenBracket(size_t& i, bool& expectOperand, int& brackets);
+	bool tokenizeCloseBracket(size_t& i, bool expectOperand, int& brackets);
+	bool tokenizeOperation(size_t& i, bool& expectOperand);
 
+	string constantFormat(const string& constant) const {
+		if (constant.find('.') != string::npos) return constant;
+
+		return constant + ".0";
+	}
 public:
 	PostfixForm(const string& exp);
 

@@ -4,15 +4,12 @@
 TEST(Postfix_Form, throws_when_tokenize_expression_with_not_enough_operand) {
 	ASSERT_ANY_THROW(PostfixForm pf("A+C+"));
 }
-TEST(Postfix_Form, throws_when_tokenize_expression_with_not_enough_operation) {
-	ASSERT_ANY_THROW(PostfixForm pf("ABC+D"));
-}
 TEST(Postfix_Form, converts_expression_with_constants) {
 	PostfixForm pf("X1+2.5*X2");
 	EXPECT_EQ("X1 2.5 X2 * +", pf.getPostfix());
 }
 TEST(Postfix_Form, converts_expression_with_only_constants) {
-	PostfixForm pf("1.0+2.5*2.0");
+	PostfixForm pf("1+2.5*2");
 	EXPECT_EQ("1.0 2.5 2.0 * +", pf.getPostfix());
 }
 TEST(Postfix_Form, converts_unary_minus) {
@@ -21,29 +18,15 @@ TEST(Postfix_Form, converts_unary_minus) {
 }
 TEST(Postfix_Form, converts_unary_minus_constant_as_negative_constant) {
 	PostfixForm pf("-2");
-	EXPECT_EQ("-2", pf.getPostfix());
+	EXPECT_EQ("-2.0", pf.getPostfix());
 }
 
 
-TEST(Postfix_Form, can_create_simple_postfix_expresion) {
-	string exp = "X1+X2";
-	PostfixForm pf(exp);
-	EXPECT_EQ("X1 X2 +", pf.getPostfix());
-}
+
 TEST(Postfix_Form, converts_single_operand) {
 	string exp = "X12";
 	PostfixForm pf(exp);
 	EXPECT_EQ("X12", pf.getPostfix());
-}
-TEST(Postfix_Form, can_create_postfix_expresion_with_correct_priority) {
-	string exp = "X - Y * Z";
-	PostfixForm pf(exp);
-	EXPECT_EQ("X Y Z * -", pf.getPostfix());
-}
-TEST(Postfix_Form, converts_expression_with_bracket_correctly) {
-	string exp = "(X1-X2)*X3";
-	PostfixForm pf(exp);
-	EXPECT_EQ("X1 X2 - X3 *", pf.getPostfix());
 }
 TEST(Postfix_Form, converts_expression_with_double_bracket_correctly) {
 	string exp = "((X1-X2))*X3";
@@ -70,6 +53,9 @@ TEST(Postfix_Form, throws_when_empty_postfix_expression_from_stroke_full_of_spac
 
 	ASSERT_ANY_THROW(PostfixForm pf(exp));
 }
+
+
+
 TEST(Postfix_Form, test1)
 {
 	PostfixForm expr = "AAa1+BBB2";
@@ -86,23 +72,19 @@ TEST(Postfix_Form, test3)
 {
 	PostfixForm expr = "(-AAa1+1)+BBB2";
 
-	EXPECT_EQ(expr.getPostfix(), "AAa1 u- 1.0 + BBB2 +"); // 1.0 ?
+	EXPECT_EQ(expr.getPostfix(), "AAa1 u- 1.0 + BBB2 +"); 
 }
 TEST(Postfix_Form, test4)
 {
 	PostfixForm expr = "AAa1+(-BBB2-1)*c";
 
-	EXPECT_EQ(expr.getPostfix(), "AAa1 BBB2 u- 1.0 - c * +"); // 1.0 ?
+	EXPECT_EQ(expr.getPostfix(), "AAa1 BBB2 u- 1.0 - c * +"); 
 }
 
 
 
 TEST(Postfix_Form, throws_when_create_postfix_expression_with_invalid_count_of_bracket) {
 	string exp2 = ")(A+B(";
-	ASSERT_ANY_THROW(PostfixForm pf2(exp2));
-}
-TEST(Postfix_Form, throws_when_create_postfix_expression_from_lower_case_stroke) {
-	string exp2 = "a+b";
 	ASSERT_ANY_THROW(PostfixForm pf2(exp2));
 }
 TEST(Postfix_Form, throws_when_create_postfix_expression_with_special_charecter) {

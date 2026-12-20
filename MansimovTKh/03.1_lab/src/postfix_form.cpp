@@ -37,6 +37,136 @@ void PostfixForm::printTokens() const {
 	cout << "Postfix: \"" << this->postfixExpression << "\"\n";
 }
 
+bool PostfixForm::tokenizeOperand(size_t& i, bool& expectOperand) {
+	char c = this->expression[i];
+
+	if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) return false;
+
+	if (!expectOperand)
+		throw invalid_argument("Unexpected operand");
+
+	size_t j = i + 1;
+	while (j < this->expression.size() &&
+		((this->expression[j] >= 'A' && this->expression[j] <= 'Z') ||
+			(this->expression[j] >= 'a' && this->expression[j] <= 'z') ||
+			(this->expression[j] >= '0' && this->expression[j] <= '9'))) {
+		++j;
+	}
+	string operand = this->expression.substr(i, j - i);
+	this->tokens.push_back(make_unique<Operand>(operand));
+
+	expectOperand = false;
+	i = j;
+	return true;
+}
+
+bool PostfixForm::tokenizeConstant(size_t& i, bool& expectOperand) {
+	char c = this->expression[i];
+
+	if (!(c >= '0' && c <= '9')) return false;
+
+	if (!expectOperand)
+		throw invalid_argument("Unexpected constant");
+
+	size_t j = i;
+	bool hasDot = false;
+	while (j < this->expression.size() &&
+		((this->expression[j] >= '0' && this->expression[j] <= '9') ||
+			this->expression[j] == '.')) {
+		if (this->expression[j] == '.') {
+			if (hasDot) throw invalid_argument("Invalid constant: X.X.X");
+			hasDot = true;
+		}
+		++j;
+	}
+	if (this->expression[j - 1] == '.')
+		throw invalid_argument("Invalid constant: X.");
+
+	string constant = this->expression.substr(i, j - i);
+	this->tokens.push_back(make_unique<Constant>(constantFormat(constant)));
+
+	expectOperand = false;
+	i = j;
+	return true;
+}
+
+bool PostfixForm::tokenizeOpenBracket(size_t& i, bool& expectOperand, int& brackets) {
+	if (this->expression[i] != '(') return false;
+
+	if (!expectOperand)
+		throw invalid_argument("Unexpected '('");
+
+	this->tokens.push_back(make_unique<Operation>("("));
+	++brackets;
+	++i;
+	return true;
+}
+
+bool PostfixForm::tokenizeCloseBracket(size_t& i, bool expectOperand, int& brackets)
+{
+	if (this->expression[i] != ')') return false;
+
+	if (expectOperand || brackets == 0)
+		throw invalid_argument("Unexpected ')'");
+
+	this->tokens.push_back(make_unique<Operation>(")"));
+	--brackets;
+	++i;
+	return true;
+}
+
+bool PostfixForm::tokenizeOperation(size_t& i, bool& expectOperand)
+{
+	char c = this->expression[i];
+
+	if (!(c == '+' || c == '-' || c == '*' || c == '/')) return false;
+
+	if (c == '-' && expectOperand) 
+	{
+		size_t j = i + 1;
+
+		if (j < expression.size() &&
+			((expression[j] >= '0' && expression[j] <= '9') || expression[j] == '.'))
+		{
+			bool hasDot = false;
+			size_t start = i;
+			++j;
+			while (j < expression.size() &&
+				((expression[j] >= '0' && expression[j] <= '9') || expression[j] == '.'))
+			{
+				if (expression[j] == '.') {
+					if (hasDot) throw invalid_argument("Invalid constant: X.X.X");
+					hasDot = true;
+				}
+				++j;
+			}
+			if (expression[j - 1] == '.') throw invalid_argument("Invalid constant: X.");
+
+			string constant = expression.substr(start, j - start); 
+			this->tokens.push_back(make_unique<Constant>(constantFormat(constant)));
+
+			expectOperand = false;
+			i = j;
+			return true;
+		}
+		this->tokens.push_back(make_unique<Operation>("-", true));
+		expectOperand = true;
+		++i;
+		return true;
+
+	}
+	if (expectOperand) {
+		throw invalid_argument("Unexpected operation");
+	}
+
+	this->tokens.push_back(make_unique<Operation>(string(1, c), false));
+
+	expectOperand = true;
+	++i;
+	return true;
+}
+
+
 void PostfixForm::tokenizer() {
 	size_t i = 0;
 	bool expectOperand = true;
@@ -45,120 +175,34 @@ void PostfixForm::tokenizer() {
 	while (i < this->expression.size()) {
 		char c = expression[i];
 
-		if (c >= 'A' && c <= 'Z') {
-			if (!expectOperand) 
-				throw invalid_argument("Unexpected operand");
-
-			size_t j = i + 1;
-			while (j < expression.size() &&
-				expression[j] >= '0' && expression[j] <= '9') {
-
-				++j;
-			}
-			string operand = expression.substr(i, j - i);
-			this->tokens.push_back(make_unique<Operand>(operand));
-
-			expectOperand = false;
-			i = j;
+		if (tokenizeOperand(i, expectOperand))
+		{
 			continue;
 		}
-		if (c >= '0' && c <= '9') {
-			if (!expectOperand)
-				throw invalid_argument("Unexpected constant");
-
-			size_t j = i;
-			bool hasDot = false;
-			while (j < expression.size() &&
-				((expression[j] >= '0' && expression[j] <= '9') ||
-				expression[j] == '.')) {
-
-				if (expression[j] == '.') {
-					if (hasDot) throw invalid_argument("Invalid constant: X.X.X");
-
-					hasDot = true;
-				}
-				++j;
-			}
-			if (expression[j - 1] == '.') throw invalid_argument("Invalid constant: X.");
-
-			string constant = expression.substr(i, j - i);
-			this->tokens.push_back(make_unique<Constant>(constant));
-
-			expectOperand = false;
-			i = j;
+		if (tokenizeConstant(i, expectOperand))
+		{
 			continue;
 		}
-		if (c == '(') {
-			if (!expectOperand)
-				throw invalid_argument("Unexpected '('");
-
-			this->tokens.push_back(make_unique<Operation>("("));
-
-			++brackets;
-			++i;
+		if (tokenizeOpenBracket(i, expectOperand, brackets))
+		{
 			continue;
 		}
-		if (c == ')') {
-			if (expectOperand || brackets == 0)
-				throw invalid_argument("Unexpected ')'");
-
-			this->tokens.push_back(make_unique<Operation>(")"));
-			--brackets;
-			++i;
+		if (tokenizeCloseBracket(i, expectOperand, brackets))
+		{
 			continue;
 		}
-		if (c == '+' || c == '-' || c == '*' || c == '/') {
-			bool unary = false;
-
-			if (c == '-' && expectOperand) {
-				//unary = true;
-				size_t j = i + 1;
-				if (j < expression.size() &&
-					((expression[j] >= '0' && expression[j] <= '9') || expression[j] == '.'))
-				{
-					bool hasDot = false;
-					size_t start = i;       
-					++j;
-					while (j < expression.size() &&
-						((expression[j] >= '0' && expression[j] <= '9') || expression[j] == '.'))
-					{
-						if (expression[j] == '.') {
-							if (hasDot) throw invalid_argument("Invalid constant: X.X.X");
-							hasDot = true;
-						}
-						++j;
-					}
-					if (expression[j - 1] == '.') throw invalid_argument("Invalid constant: X.");
-
-					string constant = expression.substr(start, j - start); // "-2" или "-2.5"
-					this->tokens.push_back(make_unique<Constant>(constant));
-
-					expectOperand = false;
-					i = j;
-					continue;
-				}
-				this->tokens.push_back(make_unique<Operation>("-", true));
-				expectOperand = true;
-				++i;
-				continue;
-
-			}
-			else if (expectOperand) {
-				throw invalid_argument("Unexpected operation");
-			}
-
-			this->tokens.push_back(make_unique<Operation>(string(1, c), unary));
-
-			expectOperand = true;
-			++i;
+		if (tokenizeOperation(i, expectOperand))
+		{
 			continue;
 		}
-		if (c == ' ') {
+		if (c == ' ') 
+		{
 			++i;
 			continue;
 		}
 		throw invalid_argument("Invalid character");
 	}
+
 	if (expectOperand)
 		throw invalid_argument("Incomplete expression");
 
