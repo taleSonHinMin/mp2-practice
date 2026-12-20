@@ -2,7 +2,8 @@
 #define	QUEUE_H
 
 #include <iostream>
-#include "stack.h"
+
+using namespace std;
 
 const int MAX_MEM_SIZE = 100;
 
